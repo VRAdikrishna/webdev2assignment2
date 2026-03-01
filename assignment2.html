@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a2a5e;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.6rem;
+            margin-bottom: 24px;
+            color: #fff;
+        }
+
+        /* Main two-column layout */
+        #main-layout {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            align-items: stretch;
+        }
+
+        /* Left column: Search City + Search History in one container */
+        #left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        /* Right column: Weather Info */
+        #weather-info-container {
+            flex: 1;
+            background-color: #fff;
+            color: #222;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        #search-city-box,
+        #search-history-box {
+            color: #222;
+        }
+
+        #search-city-box h3,
+        #search-history-box h3,
+        #weather-info-container h3 {
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        #search-city-box form {
+            display: flex;
+            gap: 8px;
+        }
+
+        #search-city-box input[type="text"] {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        #search-city-box button {
+            padding: 6px 16px;
+            background-color: #e85d04;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        #search-city-box button:hover {
+            background-color: #d44f00;
+        }
+
+        #searched-cities-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        #searched-cities-box span {
+            background-color: #e85d04;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        #city-weather-container {
+            font-size: 0.88rem;
+            color: #c0392b;
+        }
+
+        #city-weather-container div > div {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+
+        #city-weather-container div > div:last-child {
+            border-bottom: none;
+        }
+
+
+    </style>
+</head>
+
+<body>
+    <h1>🌥️Async Weather Tracker</h1>
+    <div id="main-layout">
+        <!-- Left column -->
+        <div id="left-column">
+            <div id="search-city-box">
+                <h3>Search City</h3>
+                <form action="">
+                    <input type="text" name="" id="city">
+                    <button type="submit">Search</button>
+                </form>
+            </div>
+            <div id="search-history-box">
+                <h3>Search History</h3>
+                <div id="searched-cities-box">
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Right column -->
+        <div id="weather-info-container">
+            <h3>Weather Info</h3>
+            <div id="city-weather-container">
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+
+        let API_KEY = "af9f63c59a649f27d602b96a43d0bd14"
+        let city = document.querySelector("#city")
+        let form = document.querySelector("form")
+        let weather = document.querySelector("#city-weather-container")
+
+        const searchedCitiesBox = document.querySelector("#searched-cities-box");
+        const searchHistory = [];
+
+        async function getWeather(city) {
+            try {
+                let response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`)
+                let data = await response.json()
+
+                if (data.cod === "404" || data.cod === 404) {
+                    weather.innerHTML = `<span style="color:#c0392b;">City not found</span>`;
+                    return;
+                }
+
+                let card = document.createElement('div')
+                card.innerHTML = `<div><span>City</span><span>${data.name}, ${data.sys.country}</span></div>
+                                <div><span>Temp</span><span>${data.main.temp} °C</span></div>
+                                <div><span>Weather</span><span>${data.weather[0].main}</span></div>
+                                <div><span>Humidity</span><span>${data.main.humidity}%</span></div>
+                                <div><span>Wind</span><span>${data.wind.speed} m/s</span></div>`
+                weather.innerHTML = ""
+                weather.append(card)
+
+                // Add to search history
+                if (!searchHistory.includes(city)) {
+                    searchHistory.push(city);
+                    const tag = document.createElement("span");
+                    tag.textContent = city;
+                    tag.addEventListener("click", () => {
+                        document.querySelector("#city").value = city;
+                        getWeather(city);
+                    });
+                    searchedCitiesBox.appendChild(tag);
+                }
+
+            } catch (err) {
+                weather.innerHTML = `<span style="color:#c0392b;">Error fetching data</span>`;
+            }
+        }
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            getWeather(city.value)
+        })
+    </script>
+
+</body>
+
+</html>
